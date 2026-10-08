@@ -13,5 +13,6 @@ class Usuario(BaseModel):
     dni:  Mapped[int] = mapped_column()
     contrasenia:  Mapped[str] = mapped_column(String(100))
     #activo:  Mapped[bool] = mapped_column()
+    #bloqueado?
     # Chequear si esto está bien (tipo x el 'opcional')
     sector_id: Mapped[int] = mapped_column(nullable=True)  # FK a la tabla de sectores, solo para JDS.
