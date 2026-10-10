@@ -6,13 +6,13 @@ from sqlalchemy.orm  import Mapped, mapped_column, DeclarativeBase
 
 class Usuario(BaseModel):
     __tablename__ = "usuarios"
-    rol_id: Mapped[int]  # FK a la tabla de roles.
+    rol_id: Mapped[int] = mapped_column( )   # FK a la tabla de roles.
     correo_electronico: Mapped[str] = mapped_column(String(100))  
     nombre:  Mapped[str] = mapped_column(String(100))
     apellido:  Mapped[str] = mapped_column(String(100))
     dni:  Mapped[int] = mapped_column()
-    contrasenia:  Mapped[str] = mapped_column(String(100))
+    contrasenia:  Mapped[str] = mapped_column(String())
     #activo:  Mapped[bool] = mapped_column()
-    #bloqueado?
+    bloqueado: Mapped[bool] = mapped_column(default=False)
     # Chequear si esto está bien (tipo x el 'opcional')
     sector_id: Mapped[int] = mapped_column(nullable=True)  # FK a la tabla de sectores, solo para JDS.

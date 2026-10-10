@@ -22,7 +22,11 @@ class BaseModel(DeclarativeBase):  # Cualquier característica común va acá.
     __abstract__ = True
 
 def reset_db():
-    import src.core.modelos
+    import src.core.modelos.comida_menu_related
+    import src.core.modelos.personal_hospital_related
+    import src.core.modelos.sector_related
+    import src.core.modelos.servicios_related
+    import src.core.modelos.usuario_related 
 
     BaseModel.metadata.drop_all(db.engine)
     BaseModel.metadata.create_all(db.engine)

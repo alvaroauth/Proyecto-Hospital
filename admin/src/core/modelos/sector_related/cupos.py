@@ -4,6 +4,7 @@ from sqlalchemy import DateTime, func, String
 from datetime import datetime
 from sqlalchemy.orm  import Mapped, mapped_column, DeclarativeBase
 
+
 class Cupo(BaseModel):
     __tablename__ = "cupos"
     id_sector: Mapped[int] = mapped_column() #fk al sector perteneciente
