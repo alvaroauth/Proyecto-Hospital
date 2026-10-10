@@ -1,6 +1,7 @@
-from ..modelos import Usuario, Rol
-from ..modelos.servicios_related import pedido, solicitudes, entregas
-from ..database import db
+from src.core.modelos.usuario_related.usuarios import Usuario
+from src.core.modelos.usuario_related.roles import Rol
+from src.core.modelos.servicios_related import pedido, solicitudes, entregas
+from src.core.database import db
 from werkzeug.security import generate_password_hash
 from sqlalchemy import DateTime, exists, select
 from datetime import datetime
