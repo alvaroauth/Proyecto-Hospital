@@ -35,8 +35,8 @@ def consultar_comidas():
         return jsonify({"error": "Debe proporcionar al menos un parámetro de búsqueda para evitar sobrecargar el sistema."}), 400
 
     try:
-        resultados = servicio.buscar_autorizadas(fecha, dni, nya, sector, tipo_comida, pagina, POR_PAGINA)
-        
+        resultados, total = servicio.buscar_autorizadas(fecha, dni, nya, sector, tipo_comida, pagina, POR_PAGINA)
+        paginas = max(math.ceil(total / POR_PAGINA), 1)
         # Formatear la salida
         lista_salida = []
         for pedido, persona in resultados:
