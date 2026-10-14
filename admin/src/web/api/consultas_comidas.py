@@ -9,7 +9,7 @@ from src.core.modelos.schema.consulta_comida import PaginatedComidasSchema
 from src.core.validaciones.validador_comidas import validar_id
 from src.core.modelos.personal_hospital_related.personales import Personal
 from src.core.modelos.servicios_related.solicitudes import Solicitud
-
+from sqlalchemy.exc import SQLAlchemyError
 bp=Blueprint("api_consultas_comidas", __name__, url_prefix="/api/consultas_comida")
 
 
@@ -21,7 +21,7 @@ POR_PAGINA = paginacion.obtener_paginacion()
 
 
 @bp.get('/')
-# @requiere_permiso('comedor')
+# @requiere_permiso_api('comedor')
 def consultar_comidas():
     fecha = request.args.get('fecha')
     dni = request.args.get('dni')
@@ -31,77 +31,77 @@ def consultar_comidas():
     pagina = max(request.args.get("pagina", 1, type=int), 1)
 
     if not any([fecha, dni, nya, sector, tipo_comida]):
-        return jsonify({"error": "Debe proporcionar al menos un parámetro de búsqueda para evitar sobrecargar el sistema."}), 400
+        raise ValueError({"error": "Debe proporcionar al menos un parámetro de búsqueda para evitar sobrecargar el sistema."})
 
-    try:
-        resultados, total = servicio.buscar_autorizadas(fecha, dni, nya, sector, tipo_comida, pagina, POR_PAGINA)
-        paginas = max(math.ceil(total / POR_PAGINA), 1)
-        # Formatear la salida
-        items_formateados = []
-        for Solicitud, Personal in resultados:
-            items_formateados.append({
-                "fecha_retiro": Solicitud.fecha_para_retiro, # O fecha_para_retiro según tu modelo
-                "tipo_comida": Solicitud.id_tipo_comida, # O el objeto si hiciste join
-                "estado": 'autorizado',
-                "ya_entregada": Solicitud.id_entrega is not None,
-                "persona": {
-                    "dni": Personal.dni,
-                    "nombre": Personal.nombre,
-                    "apellido": Personal.apellido,
-                    "sector_id": Personal.sector_id
-                }
-            })
+    
+    resultados, total = servicio.buscar_autorizadas(fecha, dni, nya, sector, tipo_comida, pagina, POR_PAGINA)
+    paginas = max(math.ceil(total / POR_PAGINA), 1)
+    # Formatear la salida
+    items_formateados = []
+    for Solicitud, Personal in resultados:
+        items_formateados.append({
+            "fecha_retiro": Solicitud.fecha_para_retiro, # O fecha_para_retiro según tu modelo
+            "tipo_comida": Solicitud.id_tipo_comida, # O el objeto si hiciste join
+            "estado": 'autorizado',
+            "ya_entregada": Solicitud.id_entrega is not None,
+            "persona": {
+                "dni": Personal.dni,
+                "nombre": Personal.nombre,
+                "apellido": Personal.apellido,
+                "sector_id": Personal.sector_id
+            }
+        })
 
         # Prepara el diccionario global que exige `PaginatedComidasSchema`
-        datos_a_serializar = {
-            "total_registros": total,
-            "pagina_actual": pagina,
-            "por_pagina": POR_PAGINA,
-            "total_paginas": paginas,
-            "items": items_formateados
+    datos_a_serializar = {
+         "total_registros": total,
+         "pagina_actual": pagina,
+         "por_pagina": POR_PAGINA,
+         "total_paginas": paginas,
+         "items": items_formateados
         }
 
         # Instancia el esquema y serializa con .dump()
-        schema = PaginatedComidasSchema()
-        resultado_json = schema.dump(datos_a_serializar)
+    schema = PaginatedComidasSchema()
+    resultado_json = schema.dump(datos_a_serializar)
 
-        return jsonify(resultado_json), 200
+    return jsonify(resultado_json), 200
 
-    except Exception as e:
-        return jsonify({"error": "Error interno", "detalle": str(e)}), 500
 
 @bp.get('/sectores')
-# @requiere_permiso('comedor')
+# @requiere_permiso_api('comedor')
 def listar_sectores():
-    try:
-        sectores = ServicioSector.get_all_sectores()
-        resultado = [{ "nombre": s.nombre} for s in sectores]
-        return jsonify(resultado), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    sectores = ServicioSector.get_all_sectores()
+    resultado = [{ "nombre": s.nombre} for s in sectores]
+    return jsonify(resultado), 200
+ 
 
 @bp.get('/tipos-comida')
-# @requiere_permiso('comedor')
+# @requiere_permiso_api('comedor')
 def listar_tipos_comida():
-    try:
-        tipos = ServicioTipoComida.get_all_tipos_de_comida()
-        resultado = [{ "nombre": t.tpo} for t in tipos]
-        return jsonify(resultado), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
+   
+    tipos = ServicioTipoComida.get_all_tipos_de_comida()
+    resultado = [{ "nombre": t.tpo} for t in tipos]
+    return jsonify(resultado), 200
+  
 @bp.get('/<int:dni>')
-# @requiere_permiso('comida')
+# @requiere_permiso_api('comida')
 def buscar_por_dni(person_id):
-    try:
-        fecha = request.args.get('fecha')
-        if not fecha:
-            fecha=date.today()
-        validar_id(person_id)
-        resultado= servicio.listar_comida_por_id_fecha(person_id,fecha)
-        return jsonify(resultado), 200
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    fecha = request.args.get('fecha')
+    if not fecha:
+         fecha=date.today()
+    validar_id(person_id)
+    resultado= servicio.listar_comida_por_id_fecha(person_id,fecha)
+    return jsonify(resultado), 200
 
+@bp.errorhandler(ValueError) 
+def error_datos(error):
+    return jsonify({"error": str(error)}), 400
+
+@bp.errorhandler(SQLAlchemyError)
+def error_bbdd(error):
+    return jsonify(error=f"Error al conectarse con la base de datos: {str(error)}"), 500
+
+@bp.errorhandler(Exception) 
+def error_inesperado(error): 
+    return jsonify(error=f"Error en el sistema: {str(error)}"), 500
