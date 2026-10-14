@@ -32,3 +32,10 @@ class ComidasService:
         # db.session.execute devuelve tuplas (Pedido, Persona) por el select
         resultados = db.session.execute(items).all()
         return resultados, total
+   
+    def listar_comida_por_id_fecha(self,id, fecha):
+        return db.session.scalars(select(Solicitud).join(Personal, Solicitud.id_personal == Personal.id).where(Personal.id == id and Solicitud.fecha_para_retiro == fecha and Solicitud.borrado_logico == False))
+        
+
+    
+

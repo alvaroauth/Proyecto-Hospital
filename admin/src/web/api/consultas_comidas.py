@@ -6,6 +6,9 @@ from src.core.servicios.consultas_comidas_service import ComidasService
 from src.core.servicios.servicio_sectores import ServicioSector
 from src.core.servicios.servicio_tipo_comida import ServicioTipoComida
 from src.core.modelos.schema.consulta_comida import PaginatedComidasSchema
+from src.core.validaciones.validador_comidas import validar_id
+from src.core.modelos.personal_hospital_related.personales import Personal
+from src.core.modelos.servicios_related.solicitudes import Solicitud
 
 bp=Blueprint("api_consultas_comidas", __name__, url_prefix="/api/consultas_comida")
 
@@ -18,7 +21,7 @@ POR_PAGINA = paginacion.obtener_paginacion()
 
 
 @bp.get('/')
-# @requiere_permiso_api('comedor')
+# @requiere_permiso('comedor')
 def consultar_comidas():
     fecha = request.args.get('fecha')
     dni = request.args.get('dni')
@@ -35,19 +38,17 @@ def consultar_comidas():
         paginas = max(math.ceil(total / POR_PAGINA), 1)
         # Formatear la salida
         items_formateados = []
-        for pedido, persona in resultados:
+        for Solicitud, Personal in resultados:
             items_formateados.append({
-                "id_solicitud": pedido.id,
-                "fecha_retiro": pedido.fecha, # O fecha_para_retiro según tu modelo
-                "tipo_comida": pedido.id_tipo_comida, # O el objeto si hiciste join
-                "estado": getattr(pedido, 'estado', 'autorizado'),
-                "ya_entregada": pedido.entregada,
+                "fecha_retiro": Solicitud.fecha_para_retiro, # O fecha_para_retiro según tu modelo
+                "tipo_comida": Solicitud.id_tipo_comida, # O el objeto si hiciste join
+                "estado": 'autorizado',
+                "ya_entregada": Solicitud.id_entrega is not None,
                 "persona": {
-                    "id": persona.id,
-                    "dni": persona.dni,
-                    "nombre": persona.nombre,
-                    "apellido": persona.apellido,
-                    "sector_id": persona.sector_id
+                    "dni": Personal.dni,
+                    "nombre": Personal.nombre,
+                    "apellido": Personal.apellido,
+                    "sector_id": Personal.sector_id
                 }
             })
 
@@ -70,7 +71,7 @@ def consultar_comidas():
         return jsonify({"error": "Error interno", "detalle": str(e)}), 500
 
 @bp.get('/sectores')
-# @requiere_permiso_api('comedor')
+# @requiere_permiso('comedor')
 def listar_sectores():
     try:
         sectores = ServicioSector.get_all_sectores()
@@ -80,7 +81,7 @@ def listar_sectores():
         return jsonify({"error": str(e)}), 500
 
 @bp.get('/tipos-comida')
-# @requiere_permiso_api('comedor')
+# @requiere_permiso('comedor')
 def listar_tipos_comida():
     try:
         tipos = ServicioTipoComida.get_all_tipos_de_comida()
@@ -88,3 +89,19 @@ def listar_tipos_comida():
         return jsonify(resultado), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+@bp.get('/<int:dni>')
+# @requiere_permiso('comida')
+def buscar_por_dni(person_id):
+    try:
+        fecha = request.args.get('fecha')
+        if not fecha:
+            fecha=date.today()
+        validar_id(person_id)
+        resultado= servicio.listar_comida_por_id_fecha(person_id,fecha)
+        return jsonify(resultado), 200
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+

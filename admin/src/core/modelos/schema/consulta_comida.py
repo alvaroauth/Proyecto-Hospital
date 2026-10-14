@@ -1,19 +1,17 @@
 from marshmallow import Schema, fields
 
 class PersonaSchema(Schema):
-    id = fields.Int()
     dni = fields.Str()
     nombre = fields.Str()
     apellido = fields.Str()
     sector_id = fields.Int()
 
 class ComidaAutorizadaSchema(Schema):
-    id_solicitud = fields.Int(attribute="Solicitud.id") # O adaptado a tu tupla
     persona = fields.Nested(PersonaSchema)
     fecha_retiro = fields.Date(attribute="Solicitud.fecha_para_retiro")
     tipo_comida = fields.Int(attribute="Solicitud.id_tipo_comida")
     estado = fields.Str()
-    ya_entregada = fields.Boolean(attribute="Solicitud.entregada")
+    ya_entregada = fields.Boolean(attribute="Solicitud.id_entrega")
 
 # Esquemas para colecciones con paginación
 class PaginatedComidasSchema(Schema):
