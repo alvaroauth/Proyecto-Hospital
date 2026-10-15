@@ -21,7 +21,7 @@ class ComidasService:
         if sector:
             query = query.where(Sector.nombre == sector)
         if tipo_comida:
-            query = query.join(TipoDeComida, Solicitud.id_tipo_comida == TipoDeComida.id).where(Solicitud.id_tipo_comida == tipo_comida)
+            query = query.join(TipoDeComida, Solicitud.id_tipo_comida == TipoDeComida.id).where(TipoDeComida.tipo == tipo_comida)
 
         # Convierto la consulta en una subconsulta para contar cuántas filas devuelve en total        
         subquery = query.subquery()
