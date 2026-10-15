@@ -9,7 +9,7 @@ from src.core.modelos.comida_menu_related.tipos_de_comida import TipoDeComida
 class ComidasService:
   
     def buscar_autorizadas(self, fecha, dni, nya, sector, tipo_comida, pagina:int, por_page:int ):
-        query = select(Solicitud, Personal).join(Personal, Solicitud.id_personal == Personal.id).join(Estado, Solicitud.id_estado == Estado.id).join(Sector, Personal.sector_id == Sector.id).where(Estado.nombre == 'autorizado' and Solicitud.borrado_logico == False)
+        query = select(Solicitud, Personal).join(Personal, Solicitud.id_personal == Personal.id).join(Estado, Solicitud.id_estado == Estado.id).join(Sector, Personal.sector_id == Sector.id).where(Estado.nombre == 'autorizado' , Solicitud.borrado_logico == False)
 
         if fecha:
             query = query.where(Solicitud.fecha_para_retiro == fecha)
