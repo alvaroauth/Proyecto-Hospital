@@ -36,6 +36,11 @@ def resumen_autorizadas():
     tipo_menu = request.args.get('tipo_menu')
     agrupar_por = request.args.get('agrupar_por', 'dia') # por defecto agrupa por dia
     validar_parametros(fecha_desde, fecha_hasta, tipo_comida, agrupar_por)
+    datos_resumen= servicio.obtener_resumen_autorizaciones(fecha_desde,fecha_hasta,sector,tipo_comida,tipo_menu,agrupar_por)
+    return jsonify({
+            "filtro_aplicado_agrupacion": agrupar_por,
+            "resumen": datos_resumen
+        }), 200
 
 @bp.errorhandler(ValueError) 
 def error_datos(error):
