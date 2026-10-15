@@ -3,7 +3,7 @@ from src.core.servicios.paginacion_service import Paginacion_Service
 from src.core.servicios.resumen_service import ResumenService
 from src.core.validaciones.validador_resumen import validar_parametros
 from sqlalchemy.exc import SQLAlchemyError
-bp= Blueprint("api_resumen", __name__, url_prefix="/api/resumen")
+bp= Blueprint("api_resumen", __name__, url_prefix="/api/summaries")
 
 servicio=ResumenService()
 

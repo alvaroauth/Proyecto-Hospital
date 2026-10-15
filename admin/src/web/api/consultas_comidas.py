@@ -10,7 +10,7 @@ from src.core.validaciones.validador_comidas import validar_id
 from src.core.modelos.personal_hospital_related.personales import Personal
 from src.core.modelos.servicios_related.solicitudes import Solicitud
 from sqlalchemy.exc import SQLAlchemyError
-bp=Blueprint("api_consultas_comidas", __name__, url_prefix="/api/consultas_comida")
+bp=Blueprint("api_consultas_comidas", __name__, url_prefix="/api/authorized-meals")
 
 
 paginacion=Paginacion_Service()
